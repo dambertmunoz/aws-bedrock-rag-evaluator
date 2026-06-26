@@ -1,0 +1,4 @@
+import type { DocumentChunk, RetrievedChunk } from './types.js';
+export function retrieve(question: string, documents: DocumentChunk[], topK = 3): RetrievedChunk[] { const queryTerms = tokenize(question); return documents.map((doc) => ({ ...doc, score: relevance(queryTerms, tokenize(doc.title + ' ' + doc.text)) })).filter((doc) => doc.score > 0).sort((left, right) => right.score - left.score).slice(0, topK); }
+function relevance(queryTerms: Set<string>, docTerms: Set<string>): number { const overlap = [...queryTerms].filter((term) => docTerms.has(term)).length; return Number((overlap / Math.max(queryTerms.size, 1)).toFixed(3)); }
+export function tokenize(value: string): Set<string> { return new Set(value.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((term) => term.length > 2)); }

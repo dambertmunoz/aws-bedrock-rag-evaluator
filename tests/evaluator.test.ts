@@ -1,0 +1,6 @@
+import { describe, expect, it } from 'vitest';
+import { evaluateAnswer } from '../src/evaluator.js';
+import { retrieve } from '../src/retriever.js';
+const docs = [{ id: 'bedrock', title: 'Amazon Bedrock', text: 'Amazon Bedrock provides managed access to foundation models through AWS APIs.' }, { id: 'lambda', title: 'AWS Lambda', text: 'AWS Lambda runs code without provisioning servers and integrates with event sources.' }];
+describe('retrieve', () => { it('ranks relevant chunks first', () => { expect(retrieve('foundation models with AWS APIs', docs)[0]?.id).toBe('bedrock'); }); });
+describe('evaluateAnswer', () => { it('passes grounded answers with valid citations', async () => { const result = await evaluateAnswer({ question: 'What is Bedrock?', answer: 'Amazon Bedrock provides managed access to foundation models through AWS APIs.', citations: ['bedrock'], documents: docs }); expect(result.decision).toBe('pass'); }); it('fails answers without citations or evidence', async () => { const result = await evaluateAnswer({ question: 'What is Bedrock?', answer: 'It guarantees every model is free and runs on your laptop.', citations: [], documents: docs }); expect(result.decision).toBe('fail'); }); });
